@@ -8,138 +8,130 @@ import { Screenshot } from '@/components/docs/shared';
 
 Axon evolves continuously. This page records completed product work that has landed in the editor, including improvements that may arrive between formal release notes.
 
+## Debugging
+
+- Added a native debugger built on the Debug Adapter Protocol, owned by the built-in `axon.debugger` extension.
+- Adapters cover Node.js, Go, Python, C/C++, and Rust, with gutter breakpoints, threads, stack frames, variables, and frame-scoped watch evaluation in a Debugger modal.
+- Node uses a managed `js-debug` runtime, Go uses Delve, and Python uses `debugpy` in a dedicated environment. C/C++ and Rust use CodeLLDB or an available system LLDB/GDB.
+- C/C++ and Rust launches read `.vscode/launch.json` and apply `program`, `cwd`, `args`, and `stopOnEntry`.
+
+## Zen And Glass
+
+- Added a full-bleed zen canvas that hides the toolbar, sidebar, status bar, and footer while keeping commands on `Cmd/Ctrl+Shift` chords.
+- Zen restores the previous layout on exit. `Escape` dismisses an open modal first, then leaves zen.
+- Added a draggable, searchable workspace tree modal for `Cmd/Ctrl+B`, with an Appearance setting for the modal or the full sidebar.
+- Rebuilt glass workbench surfaces with floating rounded cards, a glass terminal, runtime macOS vibrancy refresh, and solid settings and folder-picker popups.
+- Moved the terminal into a dedicated OS window with PTY handoff and delta replay, edge and corner resize, `Escape` restore, and force-dock recovery.
+- Made modal panels viewport-scaled and drag-resizable, with persistent sizes and double-click or `Escape` reset.
+
+<Screenshot
+  src="/media/screenshots/captures/axon-capture-34.png"
+  alt="Axon Zen mode showing a focused full-window code editor"
+  caption="Zen keeps the active document and its navigation context while removing nonessential workbench chrome."
+/>
+
+## Agent And Terminal
+
+- Turned Axon Agent into a tool-driven assistant with expandable tool cards, edit proposals, approval cards, and an autonomous mode.
+- Added `glob`, `grep`, paged reads, breadth-first `list_files`, `write_file`, `create_directory`, and `run_command` with ask, allowlist, and auto policies.
+- Moved file writes to atomic main-process writes and contained command execution with a controlled environment, timeout, output cap, and process-tree termination.
+- Persisted the full agent timeline, thoughts, tool cards, and edit proposals as readable JSON under `~/.axon/sessions`, with a one-time migration from localStorage.
+- Detected host memory and OS in `axon-core` to rank models and flag ones that need more memory.
+- Added a full-screen terminal agent TUI with model picking, streaming markdown, thinking blocks and thought navigation, tool cards, approvals, copy selection, mouse scrolling, fuzzy slash commands, and session navigation.
+- Shared SQLite conversation history between the terminal agent and the editor.
+- Added managed OpenCode as a terminal-agent backend with isolated sessions, install and account detection, and exact model arguments.
+
+<Screenshot
+  src="/media/screenshots/captures/axon-capture-18.png"
+  alt="Axon Agent settings showing local model and provider controls"
+  caption="Agent settings keep the local model, command policy, and project-context controls explicit."
+/>
+
 ## Editor And Language Tooling
 
-- Axon Buffer Engine keeps path-keyed Monaco models, dirty state, and bounded retained buffers stable across tab and pane switches.
-- Main-process text caching joins concurrent reads, validates disk fingerprints, and invalidates cached content after writes and watcher events.
-- Large-document mode keeps files above 2 MB or 20,000 lines responsive by suppressing expensive editor decorations and language requests.
-- Markdown preview now includes GFM, Mermaid, KaTeX, footnotes, callouts, frontmatter, table of contents, heading links, highlighted code, copy actions, PDF export, and synchronized scrolling.
-- Python detects arbitrary virtual-environment names through pyvenv.cfg, runtime import paths, environment managers, active shell state, and unambiguous siblings across three ancestor levels.
-- Settings shows the Python project environment folder separately from the resolved interpreter executable.
-- Managed servers resynchronize active documents after installation, expose a real Starting state, and clean up failed initialization so Refresh can retry.
-- Java support activates for standalone files, uses an Axon-private runtime, and allows JVM indexing enough time for the first hover request.
-- Code Snapshot opens from the command palette or status bar and exports theme-aware PNGs with syntax colors, line controls, optional file metadata, and an Axon watermark.
-- Tab width, spaces versus tabs, automatic indentation detection, code left spacing, indentation guides, active-guide highlighting, and bracket-pair guides now update mounted editors immediately.
-- TypeScript discovers `tsconfig*.json` and `jsconfig*.json` throughout an opened workspace and registers configs that own files across directory boundaries, preventing sibling monorepo packages from falling into inferred projects.
-- Quoted Python dictionary keys now use property styling while quoted values remain strings.
-- Completion documentation and auto-import edits resolve lazily, hover ceilings are shorter, and the completion popup is narrower and denser.
-- Saves preserve the active scroll position and no longer reveal the end of the file as a side effect.
-- Change decorations replace their previous state instead of stacking repeated colors on the same line.
-- Definition navigation works across exported and imported symbols with command or control click as the explicit gesture.
-- TypeScript hover no longer produces competing stacked cards.
-- TypeScript and TSX completion includes exports from installed packages.
-- HTML supports template completion from `!`, while embedded HTML in JSX and TSX receives theme-aware tokens.
-- Breadcrumb symbol reveal filters snippet noise and focuses on real document structure.
-- `SingleEditor.tsx` was split below the 1,000-line project limit, with find behavior and performance marking moved into focused helpers.
+- Added a navigation timeline with `Cmd/Ctrl+[` and `Cmd/Ctrl+]`, restoring cursor and scroll position for files, panes, and symbols.
+- Added editor surface settings for a flat code area: top spacing, active-line highlight, bracket-pair rails, and occurrence outlines.
+- Replaced react-markdown with an owned Markdown pipeline: a line-by-line plugin parser, a Shiki HTML renderer, and in-place DOM patching with bidirectional scroll synchronization.
+- Kept the Markdown preview live while typing, sanitized raw HTML, resolved local media through asset tickets, recognized `.mdx`, and framed videos on a 16:9 stage.
+- Added native inline AI completions with details rendered inside the suggest widget.
+- Added a three-tier document policy: normal files get the full stack, large files skip expensive semantic work, and lockfiles take a fast-open path.
+- Added the Axon Buffer Engine with shared text caching, concurrent-read deduplication, retained Monaco models, and explorer-driven prefetching.
+- Added one-second trailing Auto Save across visible and detached buffers, plus bundled Prettier as the primary formatter with language-server fallback.
+- Added sticky scroll, configurable breadcrumbs and hover placement, cursor styles, scrollbar markers, and richer suggestion controls.
+- Preserved rich TextMate and language-server token identity through theme resolution, including parameters, methods, classes, HTML attributes, and CSS selectors.
+- Registered hover, navigation, and completion providers for every installed language server.
+- Added dotenv as a real language with property keys, string values, numeric and boolean scalars, comments, and interpolation.
+- Added Django `tests.py` discovery, pytest configuration, project virtual environments, and auto-refresh when test files or project markers change.
+- Made settings open in a dedicated window with live preview, convergent saves, and row-level search.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-58.png"
   alt="Axon TypeScript editor showing dense project-aware completion"
-  caption="Recent editor work tightened completion, token color, diagnostics, and project-aware language behavior."
+  caption="Editor work tightened completion, token color, diagnostics, and project-aware language behavior."
 />
 
-## Workbench And Appearance
+## Git
 
-- Git Graph opens as a searchable editor tab with delayed previews, selectable scrollable details, repository-structured changed files, and historical comparisons.
-- The project picker opens local folders or clones repositories with live progress before activating the destination.
-- HTML preview uses the full editor height and routes browser console messages to Output.
-- Settings opens faster by deferring and coalescing expensive live preview work.
-- Shared command modals can use a fast path without blur or delayed closing.
-- Modal overlays use opaque theme-backed surfaces across Git, testing, updates, workspace tools, trust prompts, and agent confirmations.
-- File names retain their natural width and the file tree can scroll horizontally.
-- Context menus and portal-based UI inherit the active theme.
-- Zen mode reserves native window control areas so tabs remain usable on macOS and Windows.
-- The Welcome experience opens as a real editor tab with project actions and theme selection.
-- Markdown previews open as first-class editor tabs.
-- The main sidebar can dock on either side while Axon Agent remains on the opposite, resizable edge.
+- Opened Git commit comparisons as editor tabs with cached graph and history data.
+- Added author avatars across Git history surfaces, full commit bodies in the line-trace popover, and deduplicated blame results.
+- Painted rich semantic tokens on Git diff surfaces and unified line paint between the editor and diff.
+- Standardized Git paints on semantic green, gold, red, and cyan palettes across explorer decorations, gutters, minimaps, rulers, and diff backgrounds.
+- Made Git status resilient: read-only commands disable optional locks, transient failures retry, the previous status survives a failed refresh, and nested repositories are rediscovered.
+- Per-window workspace roots keep Git, tests, and terminals working when a workspace is restored into a second window.
 
 <Screenshot
-  src="/media/screenshots/captures/axon-capture-15.png"
-  alt="Axon background settings showing workbench opacity and glass blur"
-  caption="Workbench appearance now separates themes, background media, opacity, and native glass controls."
+  src="/media/screenshots/captures/axon-capture-30.png"
+  alt="Axon Git Graph with selected commit details and repository history"
+  caption="The Git graph keeps history, commit details, and changed-file comparisons in the workbench."
 />
 
-## Extensions And Built-In Surfaces
+## Search And Workspaces
 
-- Search and Settings ship as built-in extension manifests.
-- Git, Problems, Testing, and Agent declare command and view activation events.
-- Terminal contributes activation events, commands, a panel view, and its default profile.
-- Built-in extension preparation validates manifests through one registry step.
-- Catppuccin contributes a named, selectable icon theme record.
-- The built-in agent declares Axon Agent sidebar and local agent contributions.
+- Added cancellable ripgrep-backed workspace search with project-aware ignores, virtual-environment detection, validated results, and a Go fallback.
+- Registered Axon as a macOS folder handler and added an **Open in Axon** Finder menu item for folders and directories.
+- Separated open folders from recent history while preserving explicitly restored multi-root sessions.
+- Kept nested sidebar folder expansions alive across collapses and restores.
+- Tracked file watchers per path with reference-counted cache trust and watched every mounted buffer.
+- Isolated development state under `AXON_STATE_DIR` and `~/.axon-dev`.
+
+## Extensions
+
+- Installed extensions from the hosted `axon-editor` registry and added marketplace detail views, install progress, and uninstall.
+- Opened extension webviews in editor tabs from a package-scoped local asset server.
+- Rendered bundled READMEs through local asset tickets.
+- Shipped Search, Settings, Git, Problems, Testing, Terminal, Debugger, and Agent as extension-shaped packages with command and view activation events.
+- Added debugger and workspace-index contribution points.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-35.png"
   alt="Axon Extensions surface showing installed built-in contributions"
-  caption="Built-in workbench surfaces now appear through extension-shaped packages with visible contribution and activation state."
+  caption="Built-in workbench surfaces appear through extension-shaped packages with visible contribution and activation state."
 />
 
-## Terminal And Agent Reliability
+## Themes
 
-- Terminal byte transport now runs in a dedicated PTY host isolated from Core recovery and workspace HTTP work.
-- xterm acknowledgement advances only after bytes are committed, with 200,000-line scrollback and frame-coalesced repainting for readers above the live tail.
-- Terminal sessions survive panel hides and renderer reconnects with scrollback replay.
-- Slow renderer clients detach safely and resume from the last painted byte instead of losing long-running output.
-- A high-volume regression test verifies 1,500 ordered terminal output markers through the complete streaming path.
-- The terminal agent uses a branded Lip Gloss presentation layer and lightweight inline startup animation.
-- Interactive sessions preserve conversation history as real user and assistant turns.
-- `axon resume` includes an interactive workspace conversation picker.
-- `axon fix` reads current Problems, validates edit proposals, and restricts writes to the active workspace.
-- The CLI composer supports prompt history and multiline cursor movement.
+- Expanded the built-in set to 15 themes, including Axon Black as the resilient default, Axon Parchment, Sora, Zed Dark, One Dark and One Light, and Solarized Dark and Light.
+- Added Zed-compatible theme imports with inherited surface colors, shorthand hex expansion, and Monaco mappings.
+- Mapped semantic captures to Monaco tokens with parent fallback.
+- Kept themes independent from background images, opacity, blur, and native glass.
 
 <Screenshot
-  src="/media/screenshots/captures/axon-capture-08.png"
-  alt="Axon integrated terminal open inside the active workspace"
-  caption="Terminal sessions remain attached to the project while PTY ownership and replay continue outside the React panel lifecycle."
+  src="/media/screenshots/captures/axon-capture-11.png"
+  alt="Axon appearance settings showing the active theme and interface font"
+  caption="Themes drive workbench chrome and editor tokens while retaining separate font and background controls."
 />
 
-## Startup And Performance
+## Platform And Security
 
-- Cancellable workspace search and bounded traversal stop obsolete searches from occupying the main process.
-- Watcher refreshes patch affected tree branches, preserve expanded folders, and reject stale asynchronous Git or filesystem results.
-- Each packaged launch uses a private authenticated Core port so stale processes cannot intercept folder-opening requests.
-- Workspace traversal uses bounded asynchronous filesystem batches, and semantic-token refresh latency is reduced.
-- A native Electron boot entry shows the splash before the heavy main-process graph loads.
-- The boot window is reused as the real editor window instead of creating an extra visible window.
-- The editor shell appears before `axon-core`, language servers, and local model warmup finish in the background.
-- Renderer marks cover boot, extension registry loading, workspace reads, restored sessions, CLI opens, first Monaco mount, and modal lifecycles.
-- Language servers start from the active file after the shell becomes usable.
-- Project diagnostics run on save or explicit refresh instead of blocking workspace restore.
-- Text reads and writes use capability-checked main-process I/O instead of taking a renderer-to-Core-to-filesystem round trip.
-- Restored tabs defer inactive Monaco models, language server synchronization, and watchers during first paint.
-- Language grammars load lazily through a shared tokenizer engine.
-- npm, Go, Cargo, pytest, and language server processes recover the developer shell environment when Axon starts from Finder or the Dock.
-
-<Screenshot
-  src="/media/screenshots/captures/axon-capture-52.png"
-  alt="Axon Output panel showing workspace and language service startup"
-  caption="Startup and background service milestones remain inspectable while the editor becomes usable first."
-/>
-
-## Security Foundations
-
-- `axon-core` listens on loopback and authenticates HTTP and WebSocket traffic with a per-launch secret.
-- Renderer windows use allow-listed IPC proxies instead of owning the Core bearer token.
-- Terminal sessions require short-lived, single-use tickets bound to approved working directories.
-- Workspace capabilities cover filesystem, settings, terminal, and Core operations.
-- Path checks resolve symlinks and validate the nearest existing ancestor before reads, writes, or file creation.
-- Navigation, local asset types, WebSocket origins, and destructive workspace-root operations are restricted.
+- Moved CI and release builds to Node 24, matching Electron 42.
+- Added signed Windows update artifacts and architecture-aware macOS metadata.
+- Kept `axon-core` on loopback with a per-launch secret, renderer IPC proxies, short-lived terminal tickets, and capability-checked filesystem, settings, terminal, and Core operations.
+- Resolved symlinks and validated the nearest existing ancestor before reads, writes, or file creation.
+- Restricted navigation, local asset types, WebSocket origins, and destructive workspace-root operations.
+- Documented the macOS first-launch block on unsigned builds.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-66.png"
   alt="Axon workspace trust prompt for a newly opened project"
   caption="Workspace-aware execution begins only after the user makes an explicit trust decision."
-/>
-
-## Themes
-
-- Ayu Dark, Ayu Light, and Ayu Mirage are built-in themes.
-- The `SyntaxTheme` layer maps semantic captures to Monaco tokens with parent fallback.
-- JSON, YAML, TOML, CSS, and object keys use property colors instead of plain text fallback.
-- Theme definitions cover editor UI, syntax tokens, Monaco colors, and terminal ANSI palettes.
-
-<Screenshot
-  src="/media/screenshots/captures/axon-capture-11.png"
-  alt="Axon appearance settings showing the active theme and interface font"
-  caption="Themes now drive workbench chrome and editor tokens while retaining separate font and background controls."
 />

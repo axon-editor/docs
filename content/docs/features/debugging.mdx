@@ -1,0 +1,89 @@
+---
+title: Debugging
+description: Native breakpoints, launch configurations, and DAP sessions for Node, Go, Python, C/C++, and Rust.
+icon: Bug
+---
+
+import { CommandTable } from '@/components/docs/shared';
+
+Axon ships a native debugger built on the Debug Adapter Protocol (DAP). Breakpoints, stepping, the call stack, variables, watches, and the debug console live in the workbench next to the editor instead of a separate tool. Axon owns the adapter lifecycle, so a debug session does not depend on a VS Code extension host.
+
+The Debugger is a built-in extension (`axon.debugger`). Its manifest contributes adapter types for Node.js, Go, Python, C/C++, and Rust, and the workbench opens a Debugger modal from the command palette or the Debug icon.
+
+## Supported Adapters
+
+| Adapter | Language | Runtime | Launch source |
+| --- | --- | --- | --- |
+| Node.js | JavaScript, TypeScript, JSX, TSX | Managed `js-debug` with a private Node runtime | Active file |
+| Go | Go | Managed or system Delve (`dlv dap`) | Active file, with `debug`, `test`, and `exec` modes |
+| Python | Python | `debugpy` in Axon's managed Python environment | Active file |
+| C/C++ | C, C++, Objective-C, Objective-C++ | Managed CodeLLDB or an available system LLDB/GDB | `.vscode/launch.json`, falling back to the active file |
+| Rust | Rust | Managed CodeLLDB or an available system LLDB | `.vscode/launch.json`, falling back to the active file |
+
+Adapter status is reported as **installed**, **available**, **missing**, or **unsupported**. System runtimes that Axon can already use appear as available; otherwise Axon installs a pinned adapter into its application-data `debugger-adapters` directory.
+
+<CommandTable
+  rows={[
+    ['Open Debugger', 'Open the Debugger modal from the command palette or the Debug icon.'],
+    ['Start', 'Start the selected installed adapter against the active file.'],
+    ['Install', 'Download and install a pinned adapter when its status is missing.'],
+    ['Stop', 'End the active session without changing saved breakpoints.'],
+  ]}
+/>
+
+## Breakpoints
+
+Click the gutter beside a line to add or remove a breakpoint. The editor keeps breakpoints attached to the file path and line number, so they survive tab switches, pane moves, and workspace restores. When a session starts, Axon sends the current breakpoints to the adapter and shows each one as verified or rejected next to its file and line.
+
+## Starting A Session
+
+1. Open the source file you want to run from.
+2. Open the Debugger and choose an adapter.
+3. Install the adapter if its status is **missing**.
+4. Add breakpoints in the gutter.
+5. Start the session and use the Debugger controls to continue, step over, or step out.
+
+The active file becomes the `program`, and its directory becomes the working directory. Node, Go, and Python therefore start from the file you are looking at; C/C++ and Rust prefer a matching launch configuration when one exists.
+
+While a session is active, the Debugger lists threads, stack frames, and variables. Selecting a stack frame navigates the editor to that frame's file and line. The Watch field evaluates expressions against the selected frame, and the Debugger keeps adapter and program output in the same surface.
+
+## Launch Configurations
+
+C/C++ and Rust launches read `.vscode/launch.json`. Axon searches from the active file's directory upward to the filesystem root and picks the first configuration whose `type` matches the adapter and that provides a `program`.
+
+```json
+{
+  "configurations": [
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "Debug my binary",
+      "program": "${workspaceFolder}/build/my-binary",
+      "cwd": "${workspaceFolder}",
+      "args": ["--verbose"],
+      "stopOnEntry": true
+    }
+  ]
+}
+```
+
+Recognized `type` values are `cppdbg`, `cppvsdbg`, `lldb`, and `codelldb` for C/C++, and `lldb` or `codelldb` for Rust. Axon applies `program`, `cwd`, `args`, and `stopOnEntry` to the launch request. A malformed or missing launch file is ignored so a direct launch with the active file still works.
+
+Node, Go, and Python sessions start from the active file and do not require a launch configuration. Go sessions expose a launch mode selector for `debug`, `test`, and `exec`.
+
+## Managed Runtimes
+
+- Node uses `js-debug` with a private Node runtime, so the app does not depend on the Node version installed for a project.
+- Go uses Delve, installed into the managed tools directory when no system `dlv` is available.
+- Python installs `debugpy` into a dedicated virtual environment under Axon's application data.
+- C/C++ and Rust prefer an available system LLDB/GDB, then fall back to a managed CodeLLDB build.
+
+Downloads are version-pinned and checksum-verified. The Debugger reports install progress, a failed install can be retried, and sessions never start an adapter whose status is still missing.
+
+## Limits
+
+- Node, Go, and Python start from the active file; per-project launch options are limited to the C/C++ and Rust `.vscode/launch.json` path.
+- Attach-style workflows and remote debugging are not part of the current surface.
+- Debug evaluation runs against the selected stack frame; it is not a general-purpose REPL outside a session.
+
+Debugging needs a real program to launch. For interpreted languages, open the script you want to run and start the session from the Debugger; for native languages, point the launch configuration at a built executable or start from the active binary.

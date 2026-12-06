@@ -1,0 +1,84 @@
+---
+title: Zen Mode And Glass
+description: A full-bleed, distraction-free canvas and the floating glass workbench surfaces.
+icon: Maximize
+---
+
+import { Screenshot } from '@/components/docs/shared';
+
+Zen mode turns the workbench into a full-bleed canvas. The toolbar, sidebar, status bar, and footer are hidden so the editor and terminal own the window, while the commands that used to live in that chrome stay on the keyboard.
+
+## Entering And Leaving Zen
+
+Use `Cmd+Shift+Z` on macOS or `Ctrl+Shift+Z` on Windows/Linux, or run **Enter Zen Mode** from the command palette. The same chord and the **Exit Zen Mode** command leave it. Press `Escape` to leave; if a modal is open, the first `Escape` dismisses the modal and the next leaves zen.
+
+Zen does not destroy your layout. It remembers the sidebar and terminal state and restores the previous arrangement when you exit.
+
+## Keyboard Chords
+
+| Chord | Action |
+| --- | --- |
+| `Cmd/Ctrl+B` | Open the workspace tree (modal or sidebar, depending on the setting) |
+| `Cmd/Ctrl+Shift+A` | Toggle the Agent sidebar |
+| `Cmd/Ctrl+Shift+M` | Open Problems |
+| `Cmd/Ctrl+Shift+U` | Open Output |
+| `Cmd/Ctrl+Shift+T` | Open the Test Explorer |
+| `Cmd/Ctrl+J` | Toggle the terminal |
+
+Each chord flashes a short command readout so you can confirm what used to be a visible toolbar button. The readout only mounts in zen and is inert everywhere else.
+
+## Workspace Tree Surface
+
+By default `Cmd/Ctrl+B` opens the workspace tree as a draggable, searchable modal over the canvas. Set `editor.zenWorkspaceTreeSurface` to `sidebar` if you would rather bring the full sidebar back inside zen.
+
+```json
+{
+  "editor": {
+    "zenWorkspaceTreeSurface": "modal"
+  }
+}
+```
+
+The modal keeps the tree searchable and draggable, so you can reach files without giving up the empty canvas.
+
+## Glass Look
+
+Appearance can separate the theme from the window material:
+
+```json
+{
+  "editor": {
+    "appGlassMode": "system",
+    "appBackgroundOpacity": 0.88,
+    "appBackgroundBlur": 10
+  }
+}
+```
+
+- `appGlassMode` is `off`, `system`, or `live`. Only Windows exposes both: `live` maps to Acrylic and `system` maps to Mica. Other platforms expose `system`, which uses their single native material.
+- `appBackgroundOpacity` and `appBackgroundBlur` tune how much of the native material shows through.
+- Background images use `backgroundImagePath`, `backgroundImageOpacity`, `backgroundImageBlur`, and `backgroundImageFit` (`cover`, `contain`, `fill`, `center`, `tile`).
+
+Glass is a workbench surface treatment, not a syntax theme. Theme tokens stay independent, and a light theme resolves its own glass fallback instead of falling back to a dark neutral.
+
+## Floating Workbench Regions
+
+Glass mode floats workbench regions as rounded cards with gaps between them. The terminal becomes a glass surface, the editor chrome recedes behind a zoomed terminal, and contextual workbench icons animate in and out as regions appear.
+
+The terminal can also move into its own OS window. PTYs are handed off with a delta replay, so the session keeps its scrollback; the docked panel collapses to a slim bar while the terminal floats. The floating window supports edge and corner resize, returns with `Escape`, and force-docks if its renderer stalls.
+
+## Modal Panels
+
+Modal panels are viewport-scaled and drag-resizable. Each panel clamps to the window, persists its size, and resets on double-click or `Escape`. This applies across Git compare, testing, updates, workspace tools, trust prompts, and agent confirmations.
+
+## Tips
+
+- Zen hides the footer, so use the command palette for anything not bound to a chord.
+- If you lose a floating terminal, `Escape` restores or resets it.
+- Settings can open in a tab or a dedicated window (`editor.openSettingsIn`), which is useful when you want the canvas untouched.
+
+<Screenshot
+  src="/media/screenshots/captures/axon-capture-34.png"
+  alt="Axon Zen mode showing a focused full-window code editor"
+  caption="Zen keeps the active document and its navigation context while removing nonessential workbench chrome."
+/>

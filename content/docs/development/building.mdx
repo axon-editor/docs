@@ -10,11 +10,13 @@ Axon is open source. You can build the editor from source to test the latest cha
 
 ## Prerequisites
 
-- Node.js 22.x.
+- Node.js 24.x (the repo pins `>=24 <25`).
 - npm 10 or later.
 - Go v1.25.1 or later.
 - Git for cloning the repository.
 - `make` is optional for build scripts.
+
+CI and release builds run on Node 24 to match Electron 42, so using the same major version avoids native-module mismatches.
 
 ## Clone
 

@@ -22,6 +22,7 @@ Axon is built for daily project work. The first useful path is simple: install t
     'Open a folder as your workspace.',
     'Create or open a file from the sidebar.',
     'Open the terminal and run your project commands.',
+    'Start a debug session from the Debugger, or switch to zen mode for focused editing.',
     'Open settings to choose a theme, font preset, and language-server options.',
   ]}
 />
@@ -48,5 +49,7 @@ Axon is built for daily project work. The first useful path is simple: install t
 ## Notes
 
 - macOS builds are unsigned personal builds until signing is available.
+- Windows update artifacts are signed; macOS builds may still need manual replacement.
 - Go and npm-backed language servers ship with Axon; heavier tools and private server runtimes install on demand.
 - Python automatically detects validated project environments and still allows a manual override.
+- Debugging is built in for Node.js, Go, Python, C/C++, and Rust through the Debug Adapter Protocol.

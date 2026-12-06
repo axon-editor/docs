@@ -6,7 +6,7 @@ icon: Package
 
 import { CommandTable, Screenshot } from '@/components/docs/shared';
 
-Axon reads extension manifests from built-ins, user extensions, workspace extensions, and the local marketplace. Themes and icons are registry data, while built-in workbench surfaces are being routed through activation events so the editor stops hard-coding every feature into the main app shell.
+Axon reads extension manifests from built-ins, user extensions, workspace extensions, and the hosted registry. Themes, icons, languages, and workbench surfaces are registry data, while built-in workbench features are routed through activation events so the editor stops hard-coding every feature into the main app shell. Packages can also ship a `webview/` folder that Axon opens in an editor tab.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-35.png"
@@ -17,8 +17,9 @@ Axon reads extension manifests from built-ins, user extensions, workspace extens
 ## Extension Layers
 
 - Built-in extensions ship under `extensions/builtin` and declare the same manifest shape as user extensions.
-- Axon discovers internal, user, workspace, and local marketplace packages, tracks enablement, and refreshes the contribution registry after install or reload.
-- Commands and views activate through `onCommand` and `onView` events before opening existing workbench surfaces or a generic extension view bridge.
+- Axon discovers internal, user, workspace, and hosted-registry packages, tracks enablement, and refreshes the contribution registry after install, uninstall, or reload.
+- Declarative contributions load with the registry. Commands and views activate through `onCommand` and `onView` events before opening existing workbench surfaces or a generic extension view bridge.
+- Internal packages can expose an executable `activate(context, api)` entry through `main`. User and workspace executable code waits for the isolated process host.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-26.png"
@@ -34,7 +35,7 @@ https://axoneditor.com/schemas/extension/v0.1.0.json
 
 ## Extension Locations
 
-Axon loads bundled extensions from the app, user extensions from app data, workspace extensions from `.axon/extensions`, and marketplace installs from Axon's local extension package cache.
+Axon loads bundled extensions from the app, user extensions from app data, workspace extensions from `.axon/extensions`, and registry installs from Axon's local extension package cache. The default hosted registry is the `axon-editor/extensions` registry; `AXON_EXTENSION_REGISTRY_URL` can point at an allowed mirror.
 
 ## Manifest Example
 
@@ -59,10 +60,15 @@ Axon loads bundled extensions from the app, user extensions from app data, works
       }
     ],
     "iconThemes": [],
+    "icons": [],
     "languages": [],
     "snippets": [],
     "views": [],
     "terminalProfiles": [],
+    "taskProviders": [],
+    "debuggerProviders": [],
+    "workspaceIndexProviders": [],
+    "languagePacks": [],
     "agents": []
   }
 }
@@ -72,17 +78,26 @@ Axon loads bundled extensions from the app, user extensions from app data, works
 
 <CommandTable
   rows={[
-    ['themes', 'Theme contribution files loaded from built-in, user, workspace, or marketplace extension packages.'],
+    ['themes', 'Theme contribution files loaded from built-in, user, workspace, or registry extension packages.'],
     ['iconThemes', 'File and folder icon packages that can become selectable icon themes as registry wiring continues.'],
-    ['views', 'Workbench surfaces such as Search, Settings, Source Control, Terminal, Problems, Testing, and Agent.'],
+    ['icons', 'Individual icon assets referenced by file and folder icon mappings.'],
+    ['views', 'Workbench surfaces such as Search, Settings, Source Control, Terminal, Problems, Testing, Debug, and Agent.'],
     ['commands', 'Command metadata that can activate built-in or runtime extension commands.'],
     ['terminalProfiles', 'Terminal profile contributions used by the terminal workbench and future profile picker.'],
+    ['taskProviders', 'Task discovery and execution providers surfaced through the task system.'],
+    ['debuggerProviders', 'Debug adapter types, labels, languages, and launch configuration attributes.'],
+    ['workspaceIndexProviders', 'Workspace index providers for extension-owned symbol or file metadata.'],
+    ['languagePacks', 'Language declaration bundles that can supply grammar and configuration metadata.'],
     ['agents', 'Agent contributions that identify Axon Agent surfaces and local agent capabilities.'],
     ['languages', 'Language declarations with extensions, filenames, aliases, and optional configuration paths.'],
     ['snippets', 'Snippet contribution files grouped by language.'],
   ]}
 />
 
+## Webviews
+
+A package can include a `webview/` folder with its own HTML, JavaScript, and assets. Axon serves that folder from a loopback interface and opens the entry page in an editor tab. Requests are confined to the package's `webview` directory, so relative traversal cannot escape the installed package.
+
 ## Current Boundary
 
-Axon has runtime command activation and a registry-backed view bridge, but extension-owned renderer UI is still intentionally isolated. Built-in views open their native workbench surfaces today; third-party views use a generic extension view surface until Axon has a full renderer view-provider boundary and extension asset protocol.
+Axon has runtime command activation, a registry-backed view bridge, and packaged webviews. Built-in views open their native workbench surfaces; third-party views use a generic extension view surface or their own webview until Axon has a full renderer view-provider boundary. Executable user and workspace extensions remain blocked until the isolated process host and permission model are complete.

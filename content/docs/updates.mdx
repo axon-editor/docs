@@ -6,18 +6,22 @@ icon: RefreshCcw
 
 import { Screenshot, StepList } from '@/components/docs/shared';
 
-Axon can check release metadata and show notes, but the current distribution language stays conservative because unsigned macOS builds cannot guarantee smooth automatic replacement.
+Axon checks GitHub Releases for release metadata and can show the latest published version and release notes. Distribution still has platform caveats: Windows updates are signed, while macOS builds remain unsigned personal builds and cannot guarantee smooth automatic replacement.
 
 ## Release Check Flow
 
 <StepList
   steps={[
     'Axon checks GitHub Releases for the latest published version.',
-    'The app can show update state and release notes.',
-    'Users choose the platform-specific artifact that matches their machine.',
-    'Unsigned macOS builds may need manual replacement until signing and notarization are available.',
+    'The app shows update state and the matching release notes.',
+    'Choose the platform-specific artifact that matches your machine and architecture.',
+    'Windows builds use signed update artifacts; unsigned macOS builds may need manual replacement.',
   ]}
 />
+
+## Current Line
+
+The current release line is **4.3.2**. It runs on **Node 24** and **Electron 42**, matching the CI and release build toolchain. Recent releases have focused on Git status resilience, agent tooling and the terminal TUI, zen and glass workbench surfaces, the owned Markdown pipeline, Django and pytest test discovery, dotenv support, and expanded language-server registration.
 
 ## macOS Limitation
 
@@ -25,24 +29,12 @@ Do not treat current unsigned macOS builds as fully automatic update builds. Man
 
 ## Source Of Truth
 
-GitHub Releases are the source of truth for changelog entries, release notes, and platform downloads.
-
-## Current Release
+GitHub Releases are the source of truth for changelog entries, release notes, and platform downloads. The in-app changelog and `docs/releases/` notes in the Axon repository track the same versions.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-36.png"
   alt="Axon About dialog showing the installed app and runtime versions"
   caption="About Axon keeps the installed editor, Electron, Chromium, Node, and platform versions available for release verification."
-/>
-
-Version 1.3.3 adds stabilized terminal scrollback, Axon Line Trace, Axon Black and Axon White themes, Spotify Liked Songs and remembered devices, folder moves, read-only external LSP source navigation, faster syntax first paint, and fresher explorer watchers. Consult the matching GitHub Release before downloading to confirm which platform artifacts completed successfully.
-
-Completed work after 1.3.3 includes the dedicated PTY host, cancellable project-aware search, the Axon Buffer Engine, large-document mode, complete Markdown previews, automatic Python environment discovery, and more reliable managed-language installation and startup. These changes are documented as landed source work until a matching release is published.
-
-<Screenshot
-  src="/media/screenshots/captures/axon-capture-21.png"
-  alt="Axon Spotify sidebar showing the account connection flow"
-  caption="The release line also includes the Spotify workbench contribution and remembered-device workflow."
 />
 
 Completed product work that lands between release notes is tracked on the [Recent Work page](/docs/recent-work).

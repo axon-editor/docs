@@ -8,7 +8,7 @@ import { DocCards, Screenshot, StepList } from '@/components/docs/shared';
 import { Reveal } from '@/components/docs/motion';
 
 <Reveal>
-Axon is a desktop code editor built around real workspace behavior: open a folder, edit files, use panes, run terminals, inspect Git changes, tune the editor from settings, and work with a local project-aware agent.
+Axon is a desktop code editor built around real workspace behavior: open a folder, edit files, use panes, run terminals, inspect Git changes, debug running code, drop into a distraction-free zen canvas, tune the editor from settings, and work with a local project-aware agent.
 </Reveal>
 
 <Screenshot
@@ -41,7 +41,7 @@ Axon is a desktop code editor built around real workspace behavior: open a folde
     },
     {
       title: 'Features',
-      description: 'Editor behavior, split panes, search, terminal, Git, and Axon Agent.',
+      description: 'Editor behavior, split panes, search, terminal, Git, debugging, zen, and Axon Agent.',
       href: '/docs/features/editor',
       icon: 'editor',
     },
@@ -74,6 +74,8 @@ Axon is a desktop code editor built around real workspace behavior: open a folde
 
 ## Important Notes
 
+- Native debugging is built in for Node.js, Go, Python, C/C++, and Rust through the Debug Adapter Protocol.
+- Zen mode hides the workbench chrome while keeping commands on `Cmd/Ctrl+Shift` chords; `Escape` leaves it.
 - macOS builds are unsigned personal builds until signing and notarization are available.
 - Native and runtime-heavy language servers install on demand, while Go and npm-backed servers ship with Axon.
 - Python projects automatically discover validated environments and expose both the environment folder and resolved interpreter in Settings.

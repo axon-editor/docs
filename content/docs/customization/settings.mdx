@@ -1,26 +1,46 @@
 ---
 title: Settings
-description: Configure Axon behavior.
+description: Configure Axon behavior from the Settings surface or settings.json.
 icon: Settings
 ---
 
 import { Screenshot } from '@/components/docs/shared';
 
-Axon stores user configuration in Electron's platform-specific application-data directory as `settings.json`. Use **Open Settings File** from Settings when you need the exact path. A project can also provide `axon.json` at its workspace root for project-level language and runtime choices.
+Axon stores user configuration in Electron's platform-specific application-data directory as `settings.json`. **Open Settings JSON** (or `Cmd+Shift+,` / `Ctrl+Shift+,`) opens that global file directly.
+
+`settings.json` is the writable store. A project can also provide `axon.json` at its workspace root, which Axon treats as a read-only overlay: it reads only the `lsp` block (`enabled`, `pythonVirtualEnvPath`, `pythonInterpreterPath`), while theme, glass, typography, and every other chrome preference stay in the user file. Saving settings never creates or rewrites `axon.json`; if you want to change a value, change it in Settings or the global JSON file, not in the project overlay.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-12.png"
   alt="Axon editor settings showing typography and code-spacing controls"
-  caption="The Settings UI groups appearance, editor, terminal, Git, and extension options into focused sections."
+  caption="The Settings surface groups appearance, editor, terminal, Git, and extension options into focused sections."
 />
 
 ## Opening Settings
 
-- Click the Settings gear icon in the sidebar.
+- Click the Settings gear icon in the editor toolbar.
 - Run `Open Settings` from the command palette.
 - Use `Cmd+,` on macOS or `Ctrl+,` on Windows/Linux.
+- Use `Cmd+Shift+,` / `Ctrl+Shift+,` to open the global settings JSON.
 
-## Editor
+## Settings Surface
+
+`editor.openSettingsIn` chooses where the surface opens:
+
+```json
+{
+  "editor": {
+    "openSettingsIn": "tab"
+  }
+}
+```
+
+- `tab` opens Settings as an editor tab (the default).
+- `window` opens a dedicated Settings window scoped to the active workspace.
+
+The dedicated window keeps the canvas untouched while you tune the editor. Live preview applies changes as you adjust them, saves are debounced and flushed on close, and stale writes are rejected so an older window cannot overwrite a newer value. A row-level search popup narrows the long sections, and **Reset** restores a row to its default.
+
+## Editor Typography
 
 ```json
 {
@@ -33,44 +53,109 @@ Axon stores user configuration in Electron's platform-specific application-data 
     "fontLigatures": true,
     "tabSize": 2,
     "insertSpaces": true,
-    "detectIndentation": true,
-    "codePaddingLeft": 10,
-    "indentationGuidesEnabled": true,
-    "highlightActiveIndentationGuide": true,
-    "bracketPairGuidesEnabled": true,
-    "minimapEnabled": false,
-    "cursorBlinking": "expand"
+    "detectIndentation": true
   }
 }
 ```
 
-`detectIndentation` lets Monaco infer indentation from each file. Changing tab size or spaces/tabs in the Settings UI turns detection off so those fixed choices apply immediately. `codePaddingLeft` accepts values from 0 through 64, while `tabSize` accepts 1 through 8.
+`detectIndentation` lets Monaco infer indentation from each file. Changing tab size or spaces/tabs in the Settings UI turns detection off so those fixed choices apply immediately. `tabSize` accepts 1 through 8.
 
-`indentationGuidesEnabled` controls the normal vertical indentation rails. `highlightActiveIndentationGuide` controls the active indentation rail and is available when indentation guides are visible. `bracketPairGuidesEnabled` controls bracket-pair scope guides; when normal indentation guides are hidden, Axon can still show the active bracket scope without restoring every vertical rail.
-
-<Screenshot
-  src="/media/screenshots/captures/axon-capture-17.png"
-  alt="Axon Fonts settings for importing and selecting editor fonts"
-  caption="Font import and selection stay inside Settings so interface and editor typography can be managed without editing configuration files."
-/>
-
-## Appearance
+## Code Surface
 
 ```json
 {
   "editor": {
-    "themeId": "ayu-dark",
-    "fontPreset": "axon-default",
-    "uiFontFamily": ".AxonSans",
-    "sidebarSide": "left"
+    "codePaddingLeft": 10,
+    "codePaddingTop": 16,
+    "indentationGuidesEnabled": true,
+    "highlightActiveIndentationGuide": true,
+    "activeLineHighlightEnabled": false,
+    "bracketPairGuidesEnabled": true,
+    "bracketPairHorizontalGuidesEnabled": false,
+    "occurrenceHighlightOutlinesEnabled": false
   }
 }
 ```
+
+`codePaddingLeft` accepts 0 through 64 and `codePaddingTop` adds breathing room above the first line. The active-line highlight, horizontal bracket-pair rails, and occurrence outlines are off by default so a flat code area stays flat until you ask for the decorations back.
+
+`indentationGuidesEnabled` controls the normal vertical indentation rails. `highlightActiveIndentationGuide` controls the active rail and is available when indentation guides are visible. `bracketPairGuidesEnabled` controls bracket-pair scope guides.
+
+## Editor Behavior
+
+```json
+{
+  "editor": {
+    "autoSave": false,
+    "formatOnSave": false,
+    "breadcrumbsEnabled": true,
+    "hoverPlacement": "top",
+    "minimapEnabled": false,
+    "codeFoldingEnabled": true,
+    "emmetEnabled": true,
+    "stickyScrollEnabled": true,
+    "lineTraceEnabled": true,
+    "rememberExpandedFolders": true,
+    "showWorkspaceStats": true,
+    "multiCursorModifier": "alt",
+    "cursorStyle": "line",
+    "cursorBlinking": "expand",
+    "scrollbarMarkersEnabled": true
+  }
+}
+```
+
+`multiCursorModifier` is `alt` or `ctrlCmd`, `hoverPlacement` is `top` or `bottom`, and `cursorStyle` accepts `line`, `line-thin`, `block`, `block-outline`, `underline`, or `underline-thin`. Auto Save is a one-second trailing save across visible and detached buffers. Format on save uses bundled Prettier where it is the primary formatter and falls back to the language server.
+
+Suggestion controls include `quickSuggestionsEnabled`, `triggerCharacterSuggestionsEnabled`, `suggestionPreviewEnabled`, `wordBasedSuggestionsEnabled`, `snippetsEnabled`, `snippetsPreventQuickSuggestions`, `suggestShowInlineDetails`, and `suggestShowStatusBar`.
+
+## Appearance And Glass
+
+```json
+{
+  "editor": {
+    "themeId": "axon-black",
+    "fontPreset": "axon-default",
+    "uiFontFamily": ".AxonSans",
+    "sidebarSide": "left",
+    "zenWorkspaceTreeSurface": "modal",
+    "appGlassMode": "off",
+    "appBackgroundOpacity": 0.88,
+    "appBackgroundBlur": 10
+  }
+}
+```
+
+- `sidebarSide` is `left` or `right`.
+- `zenWorkspaceTreeSurface` is `modal` or `sidebar` for the `Cmd/Ctrl+B` tree inside zen mode.
+- `appGlassMode` is `off`, `system`, or `live`. Only Windows exposes both: `live` maps to Acrylic and `system` maps to Mica. Other platforms expose `system`, which uses their single native material (macOS vibrancy, Linux compositor effect).
+- `appBackgroundOpacity` and `appBackgroundBlur` tune how much of the native material shows through.
+
+Background images use `backgroundImagePath`, `backgroundImageOpacity`, `backgroundImageBlur`, and `backgroundImageFit` (`cover`, `contain`, `fill`, `center`, `tile`).
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-15.png"
   alt="Axon background settings showing image, opacity, and glass blur controls"
   caption="Background controls expose image selection, workbench opacity, and native glass blur as separate appearance choices."
+/>
+
+## Terminal
+
+```json
+{
+  "terminal": {
+    "commandSuggestions": true,
+    "gpuAcceleration": "auto"
+  }
+}
+```
+
+`gpuAcceleration` accepts `auto`, `on`, or `off`. The resolved renderer is exposed in Terminal settings so you can tune it without changing shell ownership or replay behavior. Command suggestions come from real xterm prompt-row geometry and the terminal host's actual shell.
+
+<Screenshot
+  src="/media/screenshots/captures/axon-capture-13.png"
+  alt="Axon Terminal settings showing GPU acceleration controls"
+  caption="Terminal rendering controls stay explicit so users can tune GPU acceleration without changing shell ownership or replay behavior."
 />
 
 ## Language Tools
@@ -87,13 +172,13 @@ Axon stores user configuration in Electron's platform-specific application-data 
 
 Workspace language servers are managed from the bolt action in the left status bar rather than exposed as one long settings list. Axon detects the active workspace languages, shows install and startup state, and keeps download activity visible when you switch files.
 
+For Python workspaces, **Project environment folder** and **Interpreter executable** are separate fields. Axon fills both automatically when possible. Environment discovery validates `pyvenv.cfg` and the real Python executable, supports arbitrary directory names, and searches the workspace plus three ancestor levels for an unambiguous sibling environment. Poetry, Pipenv, uv, pyenv, active virtual environments, and Conda are also considered before Axon falls back to a system interpreter.
+
 <Screenshot
   src="/media/screenshots/captures/axon-capture-16.png"
   alt="Axon Language Servers settings showing enablement and tool access"
   caption="Language-server settings control the global intelligence boundary while Language Tools handles per-workspace server state."
 />
-
-For Python workspaces, **Project environment folder** and **Interpreter executable** are separate fields. Axon fills both automatically when possible. Environment discovery validates `pyvenv.cfg` and the real Python executable, supports arbitrary directory names, and searches the workspace plus three ancestor levels for an unambiguous sibling environment. Poetry, Pipenv, uv, pyenv, active virtual environments, and Conda are also considered before Axon falls back to a system interpreter.
 
 ## Local Agent
 
@@ -104,15 +189,29 @@ For Python workspaces, **Project environment folder** and **Interpreter executab
     "provider": "local",
     "model": "axon-code",
     "apiKeyEnv": "",
-    "includeWorkspaceContext": true
+    "includeWorkspaceContext": true,
+    "inlineCompletionsEnabled": true,
+    "commandPermissionMode": "allowlist"
   }
 }
 ```
 
-Axon normalizes settings against the supported schema. VS Code-style dotted keys such as `editor.fontSize`, `git.autofetch`, or `terminal.integrated.shell.osx` are not Axon settings and should not be documented as active options.
+- `commandPermissionMode` is `ask`, `allowlist`, or `auto`.
+- `ask` shows the approval card for every shell command.
+- `allowlist` asks once for an exact command and working directory, then reuses that pair for the session.
+- `auto` runs commands immediately and should only be used in a workspace you trust.
+- `inlineCompletionsEnabled` controls native inline AI completions independently of the agent sidebar.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-18.png"
   alt="Axon Agent settings showing provider, model, and workspace context controls"
   caption="Local Agent settings keep model selection and project-context behavior explicit."
 />
+
+## Custom Fonts
+
+Imported fonts are stored as a `customFonts` array of `{ family, url, path, weight?, style?, stretch? }` records. The Settings surface manages imports and selection; the array is not usually edited by hand.
+
+## Boundaries
+
+Axon normalizes settings against the supported schema. VS Code-style dotted keys such as `editor.fontSize`, `git.autofetch`, or `terminal.integrated.shell.osx` are not Axon settings and should not be documented as active options. Unknown values are normalized or clamped to the supported ranges instead of being applied verbatim.

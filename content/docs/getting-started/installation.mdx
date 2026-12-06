@@ -18,7 +18,7 @@ Axon releases are published through GitHub Releases. Download the platform artif
 
 ## macOS Gatekeeper
 
-Current macOS builds are unsigned personal builds. If macOS blocks the first launch, open the app from Finder with the standard manual approval flow. Fully automatic signed updates require an Apple Developer certificate, hardened runtime, and notarization.
+Current macOS builds are unsigned personal builds. If macOS blocks the first launch, open the app from Finder with the standard manual approval flow. Fully automatic signed updates require an Apple Developer certificate, hardened runtime, and notarization. Windows update artifacts are signed, so Windows updates do not share this manual-replacement caveat.
 
 ## First Launch
 
@@ -29,4 +29,5 @@ After launch, open a folder as the workspace. Axon expects real project roots be
 - Project toolchains such as Node, Go, Rust, PHP, Python, Docker, or a build-specific JDK/.NET SDK may still be required to run, build, or test the project itself.
 - Go and npm-backed language servers ship with Axon. Native and runtime-heavy servers are installed from Language Tools only when their language is detected.
 - Java, Kotlin, Scala, C#, and PowerShell language tooling can use private runtimes installed under Axon's application data; these do not replace a project toolchain required by terminal builds.
+- The built-in debugger uses a managed `js-debug` runtime for Node.js, Delve for Go, and `debugpy` for Python. C/C++ and Rust launches use CodeLLDB or an available system LLDB/GDB.
 - Managed downloads are version-pinned, integrity-checked, extracted with archive traversal protection, and activated atomically after validation.

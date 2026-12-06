@@ -6,7 +6,9 @@ icon: GitBranch
 
 import { Screenshot } from '@/components/docs/shared';
 
-Axon includes built-in Git support for version control workflows. You can view changes, inspect diffs, browse a commit graph, manage branches, stashes, worktrees, conflicts, and draft commit messages without leaving the editor.
+Axon includes built-in Git support for version control workflows. You can view changes, inspect diffs, browse a commit graph, read inline blame, manage branches, stashes, worktrees, conflicts, and draft commit messages without leaving the editor.
+
+The Git surface keeps commit history and diff views theme-aware: additions, modifications, and deletions use semantic green, gold, red, and cyan paint across file-tree badges, gutters, minimaps, rulers, and diff backgrounds instead of borrowing unrelated syntax accents.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-30.png"
@@ -51,6 +53,7 @@ Axon includes built-in Git support for version control workflows. You can view c
 - Select a commit to open its independently scrollable details pane.
 - Browse changed files in their real, collapsible repository folder structure.
 - Select a changed file to open its commit-specific historical comparison view.
+- Read author avatars across history surfaces, with resilient initials when a remote Gravatar is unavailable.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-29.png"
@@ -63,6 +66,19 @@ Axon includes built-in Git support for version control workflows. You can view c
   alt="Axon Git history showing a historical CSS diff"
   caption="Selecting a changed file opens its commit-specific comparison without losing the surrounding repository history."
 />
+
+## Line Trace
+
+Axon Line Trace adds faint inline Git attribution to the current lines. Rest the pointer on an attribution to open a theme-aware commit popover with the full commit body and author details; the popover follows scrolling and pointer movement instead of stranding itself over the code. Blame results are deduplicated so the same commit is not repeated per line.
+
+## Resilience
+
+Git status is designed to survive real machines and packaged launches:
+
+- Git is resolved through the recovered login-shell environment, so a packaged app does not inherit Finder's minimal `PATH`.
+- Git discovery runs off the workspace-loading path, so a slow Git process cannot hold the editor hostage.
+- Read-only commands disable optional locks, transient failures retry, and the previous status survives a failed refresh.
+- The cached repository root expires so nested repositories are rediscovered, and approved workspace roots are re-authorized after a window restore.
 
 ## Agent-Assisted Commits
 

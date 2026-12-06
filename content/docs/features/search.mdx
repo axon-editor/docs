@@ -25,9 +25,10 @@ Axon provides full-text search across the workspace. Search through files, find 
 - Case-sensitive search.
 - Whole-word matching.
 - Regular expression patterns.
+- Ripgrep-backed search through Axon Core, with a Go fallback when ripgrep is unavailable.
 - Project-aware exclusions from Git ignore rules, configured workspace exclusions, generated directories, vendor content, virtual environments, caches, and binary paths.
 - Cancellation of obsolete searches when the query or workspace changes.
-- Bounded asynchronous traversal so large directory trees do not block Electron's main thread.
+- Result caps and cancellable traversal so large directory trees stay responsive.
 - Replace in files across multiple results.
 
 <Screenshot
@@ -38,7 +39,7 @@ Axon provides full-text search across the workspace. Search through files, find 
 
 ## Results
 
-Results are grouped by file with line numbers and surrounding context. Click any result to jump directly to that line and column.
+Results are grouped by file with line numbers and surrounding context. Click any result to jump directly to that line and column. When a result lives inside a lazy nested folder, Axon reveals and activates the file in the explorer, so the tree opens to the same location instead of leaving the file detached from the workspace.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-40.png"

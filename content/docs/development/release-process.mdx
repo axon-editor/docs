@@ -37,7 +37,11 @@ Axon follows [Semantic Versioning](https://semver.org/):
 
 ## macOS Signing
 
-Current macOS builds are unsigned personal builds. For automatic in-app updates, the app needs signing and notarization by Apple. That is planned for a future release.
+Current macOS builds are unsigned personal builds. For automatic in-app updates, the app needs signing and notarization by Apple. That is planned for a future release. Windows update artifacts are signed, so Windows does not share this manual-replacement caveat.
+
+## Platform Toolchain
+
+Release builds use Node 24 and Electron 42. The release check also confirms that packaged extensions match the source tree, and development state stays isolated under `AXON_STATE_DIR` and `~/.axon-dev`.
 
 ## Update Process
 

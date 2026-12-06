@@ -28,11 +28,48 @@ Recently opened clean buffers remain available under bounded memory and entry bu
   caption="Tabs and panes keep related files visible together while each pane retains its own tab, breadcrumb, cursor, and scroll state."
 />
 
+## Navigation History
+
+The editor keeps a navigation timeline across files, panes, and symbols. `Cmd/Ctrl+[` goes back and `Cmd/Ctrl+]` goes forward. Jumping to a definition, reference, problem, search result, or Git comparison records a location, and returning restores the cursor and scroll position for that location instead of dropping you at the top of the file.
+
+The timeline is per editor surface, so moving between panes does not collapse the history you were using.
+
+## Editor Surface
+
+Appearance settings can flatten the code area into a quieter surface:
+
+```json
+{
+  "editor": {
+    "codePaddingTop": 16,
+    "activeLineHighlightEnabled": false,
+    "bracketPairHorizontalGuidesEnabled": false,
+    "occurrenceHighlightOutlinesEnabled": false
+  }
+}
+```
+
+`codePaddingTop` adds breathing room above the first line. The active-line highlight, horizontal bracket-pair rails, and occurrence outlines are off by default so a flat surface stays flat until you ask for the decorations back. `codePaddingLeft`, indentation guides, and the active indentation guide remain independent controls.
+
+## Document Tiers
+
+Not every file deserves full editor machinery. Axon uses a three-tier document policy: normal files get the complete language and decoration stack, large files skip expensive semantic work, and lockfiles are treated as heavy documents that should open fast rather than warm every language server and decoration pass.
+
+Files at or above 2 MB or 20,000 lines enter large-document mode. Axon keeps text editing and scrolling responsive while disabling expensive work such as semantic-token overlays, language-server synchronization, Git line paint, line trace, and unbounded find decoration creation. Lockfile formats such as `package-lock.json` follow the same fast-open path.
+
+Workspace text reads are cached in the main process with metadata fingerprints, shared in-flight reads, and bounded memory. A file modified while it is being opened is retried instead of publishing mixed or stale bytes. Text files larger than 32 MB are rejected by the normal editor path rather than decoding enough data to freeze the app.
+
+## Inline Completions
+
+Native inline AI completions appear as ghost text while you type. Completion details render inside the suggest widget instead of a separate popover. Inline completions are separate from the agent sidebar and are controlled by `ai.inlineCompletionsEnabled`.
+
 ## Previews
 
 Markdown, images, videos, and HTML can open in preview surfaces. External links use the system browser, while local Markdown links stay inside Axon when the target file exists in the workspace.
 
 Markdown preview supports GitHub-flavored tables and task lists, Mermaid diagrams, KaTeX math, footnotes, callouts, frontmatter, heading links, a generated table of contents, theme-aware highlighted code fences, copy actions, PDF export, and synchronized editor/preview scrolling. Preview tabs render the current dirty editor buffer instead of waiting for the file to be saved.
+
+The preview runs on Axon's own Markdown pipeline: a line-by-line plugin parser, a Shiki HTML renderer, and in-place DOM patching with bidirectional scroll synchronization. That keeps the preview live while you type, resolves local media through Axon asset tickets, sanitizes raw HTML, and avoids repainting the whole document for every edit. Video previews use a centered 16:9 stage and start on click. Axon also recognizes `.mdx` as Markdown.
 
 ## Code Snapshots
 
@@ -80,11 +117,9 @@ Use the editor find control for current-file search. Selected text seeds the que
   caption="File, view, Git, Agent, and workspace actions remain available through the searchable command palette."
 />
 
-## Large Documents
+## Focused Editing
 
-Files at or above 2 MB or 20,000 lines enter large-document mode. Axon keeps text editing and scrolling responsive while disabling expensive work such as semantic-token overlays, language-server synchronization, Git line paint, line trace, and unbounded find decoration creation.
-
-Workspace text reads are cached in the main process with metadata fingerprints, shared in-flight reads, and bounded memory. A file modified while it is being opened is retried instead of publishing mixed or stale bytes. Text files larger than 32 MB are rejected by the normal editor path rather than decoding enough data to freeze the app.
+Large and lockfile documents stay responsive through the document tiers described above. When you want the rest of the workbench out of the way, [zen mode](/docs/features/zen) removes nonessential chrome while keeping the active document and its navigation context available.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-34.png"

@@ -1,12 +1,12 @@
 ---
 title: Themes
-description: Customize Axon appearance.
+description: Built-in themes, extension themes, and syntax color behavior.
 icon: Palette
 ---
 
 import { Screenshot } from '@/components/docs/shared';
 
-Axon includes a built-in dark theme with Catppuccin-inspired colors. You can customize colors, import fonts, or create your own themes.
+Axon ships 15 built-in themes and uses **Axon Black** as its resilient default. Themes are contributed by extension packages, so the built-in set and any installed extension themes appear in the same picker. If a persisted or extension-provided theme is unavailable, Axon falls back to Axon Black instead of starting with an undefined palette.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-11.png"
@@ -16,10 +16,35 @@ Axon includes a built-in dark theme with Catppuccin-inspired colors. You can cus
 
 ## Built-In Themes
 
-- Axon dark themes with Catppuccin icon colors.
-- Ayu Dark, Ayu Light, and Ayu Mirage.
-- Monaco, workbench, and terminal colors derived from the active theme.
-- Monaspace Neon for code and Inter for the interface.
+| Theme | Appearance |
+| --- | --- |
+| Axon Black | Dark, default |
+| Axon Dark | Dark |
+| Axon Moonlight | Dark |
+| Axon Parchment | Light |
+| Axon White | Light |
+| Sora | Dark |
+| Zed Dark | Dark |
+| Catppuccin Mocha | Dark |
+| Ayu Dark | Dark |
+| Ayu Mirage | Dark |
+| Ayu Light | Light |
+| One Dark | Dark |
+| One Light | Light |
+| Solarized Dark | Dark |
+| Solarized Light | Light |
+
+Catppuccin additionally contributes a named, selectable icon theme.
+
+## Changing Themes
+
+Open Settings with `Cmd+,` or `Ctrl+,` and use the Appearance section's theme picker. Contributed extension themes appear in the same list as the built-ins. To manage the packages themselves, run `Open Extensions` from the command palette.
+
+## How Colors Resolve
+
+Axon's `SyntaxTheme` layer maps semantic captures such as functions, methods, properties, types, tags, selectors, punctuation, and string variants onto Monaco token names. Capture lookup resolves a language-tagged capture to its real capture, prefers an exact theme key over an inherited parent, and falls back from a specific child capture to its parent. That keeps themes consistent across languages without defining every possible token path.
+
+A theme definition covers editor UI, syntax tokens, Monaco colors, and terminal ANSI palettes. Git paint stays semantic rather than theme-derived: additions, modifications, and deletions keep their green, gold, red, and cyan meanings even when a theme changes syntax accents.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-15.png"
@@ -27,59 +52,76 @@ Axon includes a built-in dark theme with Catppuccin-inspired colors. You can cus
   caption="Themes can be combined with a background image and native glass without baking those effects into syntax colors."
 />
 
-Axon's `SyntaxTheme` layer maps semantic captures such as functions, methods, properties, types, tags, selectors, punctuation, and string variants onto Monaco token names. Capture lookup falls back from a specific child capture to its parent, so themes can remain consistent across languages without defining every possible token path.
+## Extension And Imported Themes
 
-## Changing Themes
-
-Open the Command Palette with `Cmd+Shift+P` or `Ctrl+Shift+P`, then type `Theme` to switch themes.
-
-<Screenshot
-  src="/media/screenshots/captures/axon-capture-41.png"
-  alt="Axon command palette listing searchable workbench commands"
-  caption="Theme switching is available through the same searchable command surface as the rest of the workbench."
-/>
-
-## Custom Theme Example
+Theme files are extension contributions, not a separate settings list. Axon accepts its own theme JSON with `ui`, `monaco`, and `syntax` sections, and it also reads Zed theme collections that contain a `themes` array. Imported Zed themes are normalized into the same resolved shape, including inherited surface colors, shorthand hex expansion, and Monaco mappings for line, selection, guide, and scrollbar UI.
 
 ```json
 {
-  "name": "my-theme",
-  "type": "dark",
-  "colors": {
-    "editor.background": "#1e1e2e",
+  "$schema": "https://axoneditor.com/schemas/theme/v0.1.0.json",
+  "id": "my-theme",
+  "name": "My Theme",
+  "appearance": "dark",
+  "ui": {
+    "background": "#1e1e2e",
     "editor.foreground": "#cdd6f4",
-    "editor.lineHighlightBackground": "#313244",
-    "editor.selectionBackground": "#45475a",
+    "editor.background": "#1e1e2e",
+    "sidebar.background": "#181825",
     "terminal.background": "#1e1e2e",
     "terminal.foreground": "#cdd6f4",
-    "sideBar.background": "#181825",
-    "sideBar.foreground": "#cdd6f4"
+    "syntax.keyword": "#cba6f7",
+    "syntax.string": "#a6e3a1"
   },
-  "tokenColors": [
-    {
-      "scope": "keyword",
-      "settings": { "foreground": "#cba6f7" }
-    },
-    {
-      "scope": "string",
-      "settings": { "foreground": "#a6e3a1" }
-    }
-  ]
+  "monaco": {
+    "editor.lineHighlightBackground": "#313244",
+    "editor.selectionBackground": "#45475a",
+    "editorLineNumber.foreground": "#6c7086",
+    "editorIndentGuide.background1": "#45475a"
+  },
+  "syntax": {
+    "keyword": { "color": "#cba6f7", "fontStyle": "italic" },
+    "string": { "color": "#a6e3a1" }
+  }
 }
 ```
+
+The manifest contribution points at the file:
+
+```json
+{
+  "contributes": {
+    "themes": [
+      { "id": "my-theme", "label": "My Theme", "path": "./themes/my-theme.json" }
+    ]
+  }
+}
+```
+
+See [User Extensions](/docs/customization/extensions) for the rest of the manifest.
 
 ## Fonts
 
+Fonts are separate from themes:
+
 ```json
 {
-  "editor.fontFamily": "Monaspace Neon, SF Mono, monospace",
-  "editor.fontSize": 14,
-  "editor.fontLigatures": true
+  "editor": {
+    "fontFamily": "Monaspace Neon NF",
+    "fontSize": 14,
+    "fontLigatures": true,
+    "uiFontFamily": ".AxonSans"
+  }
 }
 ```
+
+Editor font presets stay scoped to code and do not override the interface font selected under Appearance. Imported fonts become selectable editor choices while Axon retains configured fallback families.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-17.png"
   alt="Axon font manager showing imported editor fonts"
   caption="Imported fonts become selectable editor choices while Axon retains configured fallback families."
 />
+
+## Background And Glass
+
+Themes do not own the window material. Background images, opacity, blur, and native glass are separate appearance settings described in [Settings](/docs/customization/settings). A light theme resolves its own glass fallback instead of falling back to a dark neutral.

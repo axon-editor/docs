@@ -1,63 +1,150 @@
 ---
 title: Axon Agent
-description: Local Axon Agent, workspace sessions, slash commands, and project-aware workflows.
+description: The local, project-aware agent in the editor sidebar, the inline completion engine, and the full-screen terminal TUI.
 icon: Bot
 ---
 
 import { CommandTable, Screenshot } from '@/components/docs/shared';
 
-Axon Agent is local-first and project-aware. It talks through `axon-core`, uses Axon-facing model names, streams responses, keeps workspace conversations, and can use backend project tools for file reads and code search.
+Axon Agent is local-first and project-aware. It has two product surfaces over the same local model runtime:
 
-## Why It Lives In The Editor
+- **Ask Axon**, the agent sidebar inside the editor, where it can read problems, search files, and act on the workbench through tools.
+- **The terminal agent**, a full-screen TUI started with the `axon` command, for work that stays in the shell.
 
-The agent is designed to work from Axon's project state: Problems, Git, terminal sessions, file watching, language servers, and workspace roots. That is different from a generic chat box because the agent can be wired to the same facts the editor already knows.
+Both surfaces use the same project context the editor already knows: workspace roots, Problems, Git, terminals, file watching, and language servers.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-18.png"
-  alt="Axon Agent settings showing its local model and provider controls"
+  alt="Axon Agent settings showing local model and provider controls"
   caption="Axon Agent keeps its local model, provider, and project-context controls inside the editor settings flow."
 />
 
-## Terminal Command
+## Why It Lives In The Editor
 
-<Screenshot
-  src="/media/screenshots/captures/axon-capture-08.png"
-  alt="Axon integrated terminal ready for a project-aware command"
-  caption="Terminal-native Agent commands run inside the same workspace-owned shell surface as normal project commands."
-/>
+A generic chat box cannot see the facts the editor already has. Axon Agent can read the current Problems snapshot, search the workspace, open and close tabs, open panels, and write files inside the workspace boundary. That makes it useful for the work that actually happens between editing and running the project.
+
+## Tools
+
+The agent plans with model tool calls and shows each call as an expandable card with its arguments and result.
+
+| Tool | Purpose |
+| --- | --- |
+| `list_files` | Breadth-first directory listing inside the workspace. |
+| `glob` | Match files by pattern. |
+| `grep` | Search file contents. |
+| `read_file` | Paged file reads. |
+| `write_file` | Propose and apply file writes. |
+| `create_directory` | Create a workspace directory. |
+| `run_command` | Run a shell command under the command permission policy. |
+| `list_problems` | Read the current Problems snapshot. |
+| `open_file`, `close_file`, `close_active_tab` | Open or close editor tabs. |
+| `open_problems`, `open_output`, `open_file_outline` | Open workbench panels. |
+| `open_workspace_search`, `open_source_control`, `open_git_history` | Open project surfaces. |
+| `open_diff_view`, `open_command_palette`, `open_workspace_overview` | Drive the rest of the workbench. |
+
+Reads and writes are contained to the active workspace. File writes run atomically in the main process, and `run_command` executes with a controlled environment, a timeout, an output cap, and process-tree termination.
+
+## Approvals And Command Permissions
+
+Actions that change the workspace are proposed as cards and run only after approval. Edit proposals are shown separately from chat text so you can inspect the path and change before it reaches disk.
+
+Shell commands follow `ai.commandPermissionMode`:
+
+```json
+{
+  "ai": {
+    "commandPermissionMode": "allowlist"
+  }
+}
+```
+
+- `ask` shows the approval card for every command, even ones already allowed this session.
+- `allowlist` asks once for an exact command and working directory, then reuses that pair for the session.
+- `auto` runs commands immediately and should only be used when you trust the agent with the workspace and your user account.
 
 <CommandTable
   rows={[
-    ['axon', 'Start a terminal-native Axon Agent conversation in the current workspace.'],
-    ['axon .', 'Open the current directory in Axon without replacing an already-open workspace window.'],
-    ['axon ask "why is this slow?"', 'Stream a one-off project-aware answer from the local agent.'],
-    ['axon resume', 'List saved conversations for the current workspace.'],
-    ['axon resume :conversation', 'Restore a specific terminal conversation with its workspace context.'],
-    ['axon commit', 'Draft a commit message from staged changes and ask before committing.'],
-    ['axon fix', 'Use the current Problems snapshot to propose workspace-safe edits.'],
+    ['Ask Axon', 'Open the agent sidebar for the active workspace.'],
+    ['AI: Explain Active File', 'Explain the active code with project context.'],
+    ['AI: Fix Problem', 'Propose a workspace-safe fix from the current Problems entry.'],
+    ['AI: Refactor Active File', 'Prepare a safer refactor proposal for the active file.'],
+    ['AI: Generate Tests', 'Draft tests for the selected code or file.'],
+    ['AI: Review Git Diff', 'Review the current Git diff.'],
+    ['AI: Draft Commit Message', 'Draft a commit message from staged changes.'],
   ]}
 />
 
-## Slash Commands
+## Terminal Agent
 
-Inside an interactive session, `/` opens the local command picker. Commands filter while typing and can be selected with arrow keys and Enter. `/model` opens the Axon model picker using product names instead of raw local runtime names.
+Run `axon` in a project to start the full-screen TUI. It is a complete agent surface: model picking, streaming markdown, thinking blocks with thought navigation, tool cards, approvals, copy selection, mouse scrolling, and session navigation.
+
+```bash
+axon                         # start the TUI in the current directory
+axon /path/to/project        # start in a project
+axon gui                     # open the current directory in the Axon editor
+axon gui /path/to/project    # open a project in the editor
+axon resume                  # resume a saved terminal conversation
+axon resume /path/to/project # resume in a project
+axon help                    # show help
+axon version                 # print the CLI version
+```
+
+Inside the TUI:
+
+| Key | Action |
+| --- | --- |
+| `Enter` | Send |
+| `Shift+Enter` | Newline |
+| `Esc` | Cancel the current response |
+| `Ctrl+C` | Quit |
+| `PgUp` / `PgDn` | Scroll the transcript |
+
+Slash commands filter as you type:
+
+| Command | Aliases | Action |
+| --- | --- | --- |
+| `/new` | `/reset` | Start a new conversation |
+| `/model` | `/choose` | Choose the active model |
+| `/resume` | `/sessions`, `/continue` | Resume a saved conversation |
+| `/select` | `/copy` | Enter selection mode for copy |
+| `/status` | `/info` | Show session details |
+| `/clear` | | Clear the transcript and start new |
+| `/help` | `/?` | Show commands and keys |
+| `/quit` | `/exit` | Exit Axon |
+
+## Conversations
+
+The editor and the terminal agent share a conversation store under Axon's state directory (`~/.axon/sessions` in packaged builds, `~/.axon-dev` in development). A shared SQLite `sessions.db` is the primary store, and each workspace also keeps a `<workspace-slug>-<hash>` folder with `workspace.json`, `index.json`, and one `conversation-<id>.json` per conversation as a migration source and readable fallback. Those JSON files hold the same message content and can rebuild the index if the database is unavailable.
+
+Conversations can be searched, pinned, and reopened from the sidebar. A pinned thread stays at the top of the list instead of moving with recency.
+
+## Models
+
+The model picker groups installed and needs-download models, shows memory-fit notes for the current machine, and keeps provider grouping in the sidebar. Axon detects host memory and OS once in `axon-core` and uses that to rank the local catalog, so the picker only offers models this machine can realistically run and flags models that need more memory.
+
+The editor sidebar runs on the local provider. The terminal agent can also use a **managed OpenCode** backend. Axon detects OpenCode installs and account changes while it runs, keeps Axon sessions isolated from the personal OpenCode database, and passes the stored API key to the managed server so account models stay available without sharing conversations with the OpenCode TUI.
+
+## Inline Completions
+
+Native inline AI completions render completion details inside the suggest widget. They are controlled by `ai.inlineCompletionsEnabled` and are separate from the agent sidebar.
+
+```json
+{
+  "ai": {
+    "enabled": true,
+    "includeWorkspaceContext": true,
+    "inlineCompletionsEnabled": true,
+    "commandPermissionMode": "allowlist"
+  }
+}
+```
 
 ## Guardrails
 
-Axon injects exact project facts when project context is attached and tells local models not to invent placeholder paths, counts, filenames, commands, URLs, emails, API names, or project facts.
+Axon injects exact project facts when project context is attached and tells local models not to invent placeholder paths, counts, filenames, commands, URLs, emails, API names, or project facts. Interactive sessions preserve conversation history as real user and assistant turns, and tool output stays in context for later turns.
 
-Interactive terminal sessions preserve conversation history as real user and assistant turns. Project-aware prompts can attach deterministic file tree, focused read, search, Git, and Problems context before a response begins.
+## Limits
 
-## Workspace-Safe Fixes
-
-`axon fix` reads the Problems snapshot exported by the open editor, sends exact diagnostics to the local agent, parses the proposed edits separately from normal chat text, and validates every path before writing inside the active workspace.
-
-<Screenshot
-  src="/media/screenshots/captures/axon-capture-45.png"
-  alt="Axon Problems view showing diagnostics available to workspace-safe fixes"
-  caption="Workspace-safe fixes begin from structured Problems entries with exact files, locations, sources, and diagnostic codes."
-/>
-
-## Still Being Built
-
-The next agent pass continues the terminal service boundary, improves PTY reliability for long-running agent output, and replaces the raw composer with a fuller terminal chat surface once the dependency stack is ready.
+- The default provider is the local model runtime; cloud providers are not part of the current settings schema.
+- Autonomous mode is powerful by design. Review edit proposals and prefer `ask` or `allowlist` command permissions until you trust a workspace.
+- OpenCode is an optional backend for the terminal agent, not a replacement for Axon's local sidebar provider.

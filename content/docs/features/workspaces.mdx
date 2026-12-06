@@ -18,6 +18,8 @@ Axon treats the workspace root as shared context for files, search, Git, termina
 
 The workbench has a multi-root foundation that moves project-aware features beyond one global folder path. Each root can own its file tree, diagnostics, repository state, terminal working directory, language server session, tests, and agent context.
 
+Open folders are kept separate from recent history, so a folder you deliberately opened does not disappear behind a recent entry. Explicitly restored multi-root sessions are preserved, and each Electron window keeps its own workspace roots, which is what lets Git, tests, and terminals continue working when a workspace is restored into a second window.
+
 Some deeper per-root flows are still being completed. The foundation exists, but every feature should not yet be assumed to have full multi-root behavior.
 
 ## External File Changes
@@ -26,7 +28,7 @@ Workspace watchers use native filesystem events by default. Files added, changed
 
 Each Electron window owns its file and Git watchers. A packaged-build heartbeat also refreshes Git decorations when a platform filesystem event is missed, including files created by an agent or external command.
 
-Watcher refreshes preserve loaded tree branches and patch the nearest affected directory instead of rebuilding the complete workspace tree. Latest-task guards prevent a slow older filesystem or Git request from replacing newer state, and cache invalidation keeps reopened files aligned with disk changes.
+Watcher refreshes preserve loaded tree branches and patch the nearest affected directory instead of rebuilding the complete workspace tree. Nested folder expansions stay alive across collapses and restores, watchers are tracked per path with reference-counted cache trust, and every mounted buffer is watched. Latest-task guards prevent a slow older filesystem or Git request from replacing newer state, and cache invalidation keeps reopened files aligned with disk changes.
 
 Git initialization is also watched. Running `git init` in an already-open workspace activates repository state without closing and reopening the folder.
 
@@ -47,6 +49,14 @@ The project picker can open an existing local folder or clone a Git repository. 
   alt="Axon Clone Repository form requesting a repository URL and destination"
   caption="Repository cloning shares the project picker with local folders and opens the chosen destination as a workspace."
 />
+
+## Finder And Folder Handling
+
+On macOS, Axon registers as a folder handler and adds an **Open in Axon** item to the Finder context menu for folders and directories. The menu ships enabled; an Appearance/Integration preference can turn it off without uninstalling the app. Opening a folder this way follows the same single-window rules as other folder-opening requests.
+
+## Development State
+
+Development builds isolate their state under `AXON_STATE_DIR` and `~/.axon-dev` so experiments do not overwrite a normal install. A missing packaged Core surfaces a native dialog instead of failing silently, and release checks confirm packaged extensions match the source tree.
 
 ## Opening Projects From The CLI
 

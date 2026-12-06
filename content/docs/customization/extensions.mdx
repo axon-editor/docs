@@ -1,22 +1,31 @@
 ---
 title: User Extensions
-description: Extending Axon functionality from the user config folder.
+description: Install extensions from the registry or local folders, and understand contribution and activation boundaries.
 icon: Package
 ---
 
 import { Screenshot } from '@/components/docs/shared';
 
-Axon supports a declarative extension system. Extensions can add language support, themes, keybindings, and custom commands.
+Axon supports a declarative extension system. Extensions can add themes, icon themes, language support, snippets, workbench views, terminal profiles, task and debugger providers, and packaged webviews. Built-in features use the same manifest shape as user extensions.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-35.png"
   alt="Axon extensions modal"
-  caption="The Extensions surface shows built-ins as extension-shaped entries, matching the direction of Axon's manifest and contribution system."
+  caption="The Extensions surface shows built-ins and installed packages as extension-shaped entries with contribution and activation state."
 />
 
 ## Installing Extensions
 
-Use **Open User Extensions Folder** from Axon's Extensions surface to locate the platform-specific application-data directory. Workspace-local extensions live at:
+Axon discovers extensions from four layers:
+
+- Built-in packages bundled with the app.
+- User extensions in Axon's application-data folder.
+- Workspace extensions in `.axon/extensions/`.
+- Packages installed from the hosted Axon extension registry.
+
+Open the Extensions surface and choose **Browse** to search the hosted `axon-editor` registry. The marketplace loads package metadata, contribution counts, download state, and a README rendered through Axon's local asset tickets. Installed packages can be updated or uninstalled from the same detail view, and **Reload Extensions** refreshes the contribution registry without restarting the whole app.
+
+To install from disk, use **Open User Extensions Folder** and drop a package into the platform-specific application-data directory. Workspace-local extensions live at:
 
 ```txt
 <workspace>/.axon/extensions/
@@ -37,8 +46,10 @@ my-extension/
 │   └── my-theme.axon-theme.json
 ├── snippets/
 │   └── javascript.json
-└── icons/
-    └── file.svg
+├── icons/
+│   └── file.svg
+└── webview/
+    └── index.html
 ```
 
 ## Manifest
@@ -51,6 +62,7 @@ my-extension/
   "publisher": "GordenArcher",
   "version": "1.0.0",
   "description": "Adds custom functionality",
+  "activationEvents": ["onStartup"],
   "contributes": {
     "themes": [
       {
@@ -69,6 +81,17 @@ my-extension/
 }
 ```
 
+## Webviews
+
+A package can ship a `webview/` folder. Axon serves those files from a loopback asset server scoped to the installed package and opens the entry page in an editor tab. Asset resolution is confined to the package's own `webview` directory, so a webview cannot read unrelated files or escape the package root.
+
+## Activation
+
+- Declarative packages are active as soon as the registry loads their contributions.
+- Built-in surfaces declare `onCommand` and `onView` events so a view is prepared before it opens.
+- Internal extensions with a `main` entry use an `activate(context, api)` runtime host.
+- User and workspace packages with executable `main` code remain blocked until the isolated process host ships; their declarative contributions and webviews still work.
+
 ## Roadmap
 
-Language tooling and workbench surfaces are progressively owned by built-in extensions. Axon discovers built-in, user, workspace, and bundled local-marketplace packages, but executable third-party extensions remain blocked until the isolated process host and permission model are complete.
+Language tooling and workbench surfaces are progressively owned by built-in extensions. Executable third-party code needs the isolated process host and a permission model before it can run inside Axon's main process. Until then, prefer declarative contributions and packaged webviews.

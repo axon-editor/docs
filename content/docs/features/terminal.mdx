@@ -1,10 +1,10 @@
 ---
 title: Integrated Terminal
-description: PTY-backed terminal sessions in Axon.
+description: PTY-backed terminal sessions, command suggestions, and the floating terminal window.
 icon: Terminal
 ---
 
-import { Screenshot } from '@/components/docs/shared';
+import { CommandTable, Screenshot } from '@/components/docs/shared';
 
 Axon includes a PTY-backed integrated terminal owned by a dedicated Go PTY host and rendered through xterm.js. The main Core service does not own terminal byte transport, so Core recovery and workspace operations cannot interrupt an otherwise healthy shell session.
 
@@ -25,6 +25,8 @@ Axon includes a PTY-backed integrated terminal owned by a dedicated Go PTY host 
 - Create a new tab with the plus button or the `New Terminal` command.
 - Close a tab with its close button.
 - Rename a tab by double-clicking the tab title.
+- Drag tabs to reorder them. Reordering does not rebuild PTYs or drop scrollback.
+- Sessions are searchable from the terminal session navigation instead of being limited to the visible tab strip.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-47.png"
@@ -47,8 +49,26 @@ Axon includes a PTY-backed integrated terminal owned by a dedicated Go PTY host 
 - Frame-coalesced viewport repainting keeps detached scrollback visibly current after background output pushes rows beyond the viewport.
 - Small input bursts survive websocket reconnects.
 - Terminal profiles and panel activation are declared by the built-in terminal extension.
+- Running programs and xterm palettes update when the active theme changes, without recreating PTYs or losing scrollback.
 
 Scrollback is intentionally bounded. Within the retained 200,000 lines, ordered output should remain visible unless the terminal is explicitly cleared, closed, or the oldest lines age out of that limit.
+
+## GPU Acceleration
+
+Terminal rendering uses WebGL with an automatic DOM fallback. `terminal.gpuAcceleration` accepts `auto`, `on`, or `off`; the resolved renderer is exposed in Terminal settings so you can tune it without changing shell ownership or replay behavior.
+
+```json
+{
+  "terminal": {
+    "gpuAcceleration": "auto",
+    "commandSuggestions": true
+  }
+}
+```
+
+## Command Suggestions
+
+Axon suggests past commands inline in the terminal. Suggestions come from real xterm prompt-row geometry and the terminal host's actual shell, not a guessed prompt string. They are controlled by `terminal.commandSuggestions` and disappear while the cursor is in the middle of a typed command, so left-arrow editing does not bring back ghost text.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-13.png"
@@ -56,6 +76,25 @@ Scrollback is intentionally bounded. Within the retained 200,000 lines, ordered 
   caption="Terminal rendering controls stay explicit so users can tune GPU acceleration without changing shell ownership or replay behavior."
 />
 
-## Axon CLI
+## Floating Terminal
 
-Use `axon` for an interactive Axon Agent session, `axon .` to open the current project in Axon, and `axon resume` to continue a saved workspace conversation.
+The terminal can move into its own OS window from the workbench. Moving it hands the PTY sessions to the floating window with a delta replay, so the session keeps its scrollback and does not restart. The docked panel collapses to a slim bar while the terminal floats.
+
+The floating window supports full edge and corner resize, returns to the dock with `Escape`, and force-docks if its renderer stalls. A zoomed terminal keeps its controls clickable and resets cleanly when hidden.
+
+## Focus And Shortcuts
+
+The PTY owns `Ctrl` and `Alt` chords so programs such as Codex and the shell keep their bindings (`Ctrl+R`, `Ctrl+T`, and terminal TUI keys). On macOS, `Cmd` chords are application shortcuts and keep working while the terminal has focus, because the PTY never receives the Command key.
+
+## Terminal Agent
+
+The terminal is also the entry point to the full-screen agent TUI. Run `axon` for an interactive project-aware session, or `axon gui` to hand the current directory back to the desktop editor. See [Axon Agent](/docs/features/axon-agent) for the TUI keys, slash commands, model picking, and conversation history.
+
+<CommandTable
+  rows={[
+    ['axon', 'Start the full-screen agent TUI in the current directory.'],
+    ['axon /path/to/project', 'Start the agent TUI in a project.'],
+    ['axon gui', 'Open the current directory in the Axon editor.'],
+    ['axon resume', 'Resume a saved terminal conversation.'],
+  ]}
+/>

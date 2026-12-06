@@ -18,21 +18,49 @@ Axon currently ships a fixed set of application shortcuts. A persisted user keyb
 | Find in Files | `Cmd+Shift+F` | `Ctrl+Shift+F` |
 | Command Palette | `Cmd+P` | `Ctrl+P` |
 | Toggle Terminal | `Cmd+J` | `Ctrl+J` |
+| Go Back | `Cmd+[` | `Ctrl+[` |
+| Go Forward | `Cmd+]` | `Ctrl+]` |
+| Toggle Sidebar / Zen Tree | `Cmd+B` | `Ctrl+B` |
+| Enter / Exit Zen Mode | `Cmd+Shift+Z` | `Ctrl+Shift+Z` |
+| Toggle Agent Sidebar | `Cmd+Shift+A` | `Ctrl+Shift+A` |
+| Problems | `Cmd+Shift+M` | `Ctrl+Shift+M` |
+| Output | `Cmd+Shift+U` | `Ctrl+Shift+U` |
+| Test Explorer | `Cmd+Shift+T` | `Ctrl+Shift+T` |
 | File Outline | `Cmd+Shift+O` | `Ctrl+Shift+O` |
 | Source Control | `Cmd+Shift+G` | `Ctrl+Shift+G` |
 | Compare Active File | `Cmd+Shift+D` | `Ctrl+Shift+D` |
 | Open Settings | `Cmd+,` | `Ctrl+,` |
-| Open Settings File | `Cmd+Shift+,` | `Ctrl+Shift+,` |
+| Open Settings JSON | `Cmd+Shift+,` | `Ctrl+Shift+,` |
 | Go to Definition | `F12` | `F12` |
 | Find References | `Shift+F12` | `Shift+F12` |
 | Next Problem | `F8` | `F8` |
 | Previous Problem | `Shift+F8` | `Shift+F8` |
+| Increase Editor Font | `Cmd+=` | `Ctrl+=` |
+| Decrease Editor Font | `Cmd+-` | `Ctrl+-` |
+| Leave Zen Mode | `Escape` | `Escape` |
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-41.png"
   alt="Axon command palette listing commands and their workbench categories"
-  caption="The command palette keeps actions discoverable even when they do not yet have a global shortcut."
+  caption="The command palette keeps actions discoverable even when they do not have a global shortcut."
 />
+
+## Navigation And Panels
+
+- `Cmd/Ctrl+[` and `Cmd/Ctrl+]` move through the editor navigation timeline. Returning to a location restores its cursor and scroll position.
+- `Cmd/Ctrl+B` toggles the sidebar, or opens the zen workspace tree. `editor.zenWorkspaceTreeSurface` chooses a modal tree or the full sidebar inside zen.
+- `Cmd/Ctrl+Shift+A` toggles the Agent sidebar, `Cmd/Ctrl+Shift+M` opens Problems, `Cmd/Ctrl+Shift+U` opens Output, and `Cmd/Ctrl+Shift+T` opens the Test Explorer.
+- `Escape` leaves zen mode. If a modal is open, the first `Escape` dismisses the modal and the next leaves zen.
+
+Each zen chord flashes a short command readout so you can confirm what used to be a visible toolbar button.
+
+## Font Zoom
+
+`Cmd/Ctrl+=` and `Cmd/Ctrl+-` change `editor.fontSize` between 10 and 28 and scale `lineHeight` with it. Zoom is persisted through normal editor settings, so it applies to every pane, follows the terminal sizing that tracks editor font size, and survives the next launch. The chord is captured before Chromium can treat it as window zoom.
+
+## Terminal Focus
+
+The PTY owns `Ctrl` and `Alt` chords so programs such as Codex and the shell keep their bindings (`Ctrl+R`, `Ctrl+T`, and terminal TUI keys). On macOS, `Cmd` chords are application shortcuts and keep working while the terminal has focus, because the PTY never receives the Command key.
 
 ## Customization Boundary
 

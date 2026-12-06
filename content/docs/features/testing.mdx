@@ -16,11 +16,14 @@ Axon includes a native testing surface so test discovery and results remain part
 
 ## Current Capabilities
 
-- Discover tests through registered test providers.
+- Discover tests through registered providers for npm scripts, Go modules, Rust Cargo projects, pytest, and Django.
+- Read real project markers such as `package.json`, `go.mod`, `Cargo.toml`, `manage.py`, `pytest.ini`, `pyproject.toml`, `setup.cfg`, and `tox.ini` instead of assuming a fixed layout.
+- Prefer pytest when a Python project configures it, and otherwise fall back to Django's `manage.py` runner.
 - Run every discovered test or an individual target.
 - Stream test output while a run is active.
 - Show completed results inside the editor.
 - Keep test processes and results scoped to the current workspace.
+- Refresh discovery when test files or project markers change, and honor detected project virtual environments.
 
 <Screenshot
   src="/media/screenshots/captures/axon-capture-05.png"
@@ -40,4 +43,4 @@ Testing is registered as a built-in extension with explicit command and view act
 
 ## Planned Depth
 
-Inline failure feedback, direct navigation to failing locations, coverage visualization, and test debugging are still being developed. These are not shipped capabilities yet.
+Inline failure feedback, direct navigation to failing locations, and coverage visualization are still being developed. Starting a discovered test directly inside the shipped debugger is not wired to Test Explorer yet; the standalone debugger is covered in [Debugging](/docs/features/debugging).
