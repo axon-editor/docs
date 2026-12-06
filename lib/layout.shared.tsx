@@ -6,10 +6,18 @@ export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: (
-        <span className="flex items-center gap-2.5 font-semibold tracking-tight">
-          <Image src="/media/icons/axon.png" alt="" width={24} height={24} className="rounded-md" />
+        <span className="flex items-center gap-2.5 font-semibold tracking-tight text-[#fcfdff]">
+          <Image
+            src="/media/icons/axon.png"
+            alt=""
+            width={24}
+            height={24}
+            className="rounded-md ring-1 ring-white/15"
+          />
           {appName}
-          <span className="rounded-md border border-[#f0a06b]/20 bg-[#f0a06b]/[0.07] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f0a06b]">Docs</span>
+          <span className="rounded-full border border-white/15 bg-[#101012] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#a1a4a5]">
+            Docs
+          </span>
         </span>
       ),
     },
